@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Explore Faker.js, generate reproducible mock data, and export custom datasets in your browser.">
+  <title>Faker Studio</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('fs.theme') || ''; } catch {}</script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a href="#workspace" id="skip">Skip to workspace</a>
+  <header class="topbar">
+    <div class="brand-area">
+      <button id="menu" class="icon-btn mobile" aria-label="Open function library" aria-controls="sidebar" data-icon="menu"></button>
+      <div class="brand"><img src="./assets/mark.svg" height="34" width="34" alt="">Faker Studio</div>
+      <button id="collapse" class="icon-btn desktop" aria-label="Collapse sidebar" title="Toggle sidebar" data-icon="panel-left"></button>
+    </div>
+    <nav aria-label="Workspace" id="modes">
+      <button data-mode="function" aria-current="page"><i data-icon="square-terminal"></i>Playground</button>
+      <button data-mode="dataset"><i data-icon="table-2"></i>Dataset Builder</button>
+    </nav>
+    <div class="toolbar">
+      <label id="language" title="Change locale">
+        <i data-icon="globe"></i><span id="localeText">English (en)</span><i data-icon="chevron-down" data-size="15"></i>
+        <select id="locale" aria-label="Faker locale" disabled></select>
+      </label>
+      <span class="divider"></span>
+      <button class="icon-btn" id="theme" aria-label="Toggle color theme"></button>
+      <button class="btn" id="share" aria-label="Share configuration" title="Copy link to this configuration" disabled><i data-icon="link-2"></i><span>Share</span></button>
+    </div>
+  </header>
+  <div class="shell">
+    <div id="scrim" hidden></div>
+    <aside id="sidebar" aria-label="Function library">
+      <div class="mobile drawer-title"><strong>Function library</strong><button class="icon-btn" id="closeDrawer" aria-label="Close library" data-icon="x"></button></div>
+      <div class="search-area">
+        <label class="search">
+          <i data-icon="search" data-size="17"></i>
+          <input type="search" id="search" aria-label="Search functions" placeholder="Search functions..." autocomplete="off" spellcheck="false" aria-controls="tree" disabled>
+          <kbd>/</kbd>
+        </label>
+      </div>
+      <div id="tree" aria-label="Modules and functions"></div>
+      <div class="side-footer">
+        <a href="https://fakerjs.dev/" target="_blank" rel="noopener noreferrer" id="version"><span class="status-dot"></span>Faker.js v10.6.0</a>
+        <button id="shortcuts" title="Keyboard shortcuts" class="icon-btn" aria-label="Keyboard shortcuts" data-icon="keyboard"></button>
+      </div>
+    </aside>
+    <main id="workspace" tabindex="-1">
+      <div class="content">
+        <div id="connection" role="status"></div>
+        <div id="loading" role="status"><span class="spinner"></span>Loading Faker.js…</div>
+        <noscript>Enable JavaScript to use Faker Studio.</noscript>
+        <div id="app" hidden>
+          <div id="functionHeader"></div>
+          <section class="panel config" aria-labelledby="settingsHeading">
+            <div id="settings"></div>
+            <div id="runbar">
+              <div class="setting"><span id="rowsLabel">Rows</span>
+                <div id="counts" role="group" aria-labelledby="rowsLabel"></div>
+              </div>
+              <div class="setting seed-setting">
+                <label for="seed">Seed</label>
+                <div class="seed-box">
+                  <input id="seed" type="text" inputmode="numeric" spellcheck="false" maxlength="16" autocomplete="off">
+                  <button id="shuffle" aria-label="Randomize seed" title="Randomize seed" data-icon="shuffle" data-size="16"></button>
+                </div>
+              </div>
+              <button id="generate" class="btn primary"><i data-icon="play" data-size="16"></i>Generate<span id="shortcut"></span></button>
+            </div>
+            <div id="bulkWarning" hidden>Large runs preview 50 rows at a time. Copy and download include every row.</div>
+          </section>
+          <div id="error" role="alert" hidden></div>
+          <section class="panel output" aria-label="Generated output">
+            <div class="out-header">
+              <h2>Output <span id="badge"></span></h2>
+              <div class="out-actions">
+                <button class="quiet" id="copy" aria-label="Copy output" title="Copy output"><i data-icon="copy" data-size="16"></i><span>Copy</span></button>
+                <button class="quiet" id="download" aria-label="Download output" title="Download output"><i data-icon="download" data-size="17"></i><span>Download</span></button>
+                <span class="divider"></span>
+                <button class="quiet" id="clear" aria-label="Clear output" title="Clear output"><i data-icon="trash-2" data-size="16"></i><span>Clear</span></button>
+              </div>
+            </div>
+            <div class="formats">
+              <div id="views" role="group" aria-label="Output format">
+                <button data-view="table"><i data-icon="table" data-size="16"></i>Table</button>
+                <button data-view="json"><i data-icon="braces" data-size="16"></i>JSON</button>
+                <button data-view="csv"><i data-icon="file-spreadsheet" data-size="16"></i>CSV</button>
+                <button data-view="sql" title="SQL INSERT"><i data-icon="database" data-size="16"></i>SQL</button>
+              </div>
+              <span id="elapsed"></span>
+            </div>
+            <label id="sqlBar" hidden>Table name <input id="tableName" type="text" maxlength="64" spellcheck="false" placeholder="mock_data"></label>
+            <div id="result"></div>
+            <div class="sr" role="status" id="announcement"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('loading').textContent = 'ES modules need HTTP. Serve this folder with python3 -m http.server 8000, then open http://localhost:8000/.';
+    }
+  </script>
+</body>
+</html>
